@@ -739,14 +739,32 @@ export class FieldPrecompilers {
           : argsPart;
 
       // Create a wrapped function that validates on call
-      const wrappedFunction = (...args: any[]) => {
-        // 1. Validate Arguments (Simple positional validation for now)
+      const ReliantFunction = (...args: any[]) => {
+        // 1. Validate Arguments
         if (cleanArgsPart && cleanArgsPart !== "()") {
           const argDefs = cleanArgsPart.split(",").map((s) => s.trim());
+
           for (let i = 0; i < argDefs.length; i++) {
             const def = argDefs[i];
-            const isRest = def.startsWith("...");
-            const typePart = def.split(":")[1]?.trim() || "any";
+            // Parse definition: name?: type or ...name: type
+            const parts = def.split(":");
+            const namePart = parts[0].trim();
+            let typePart = parts.slice(1).join(":").trim() || "any";
+
+            // Handle TYPE placeholder as any
+            if (typePart === "TYPE") typePart = "any";
+
+            const isRest = namePart.startsWith("...");
+            const isOptional = namePart.endsWith("?") || typePart.endsWith("?");
+
+            // Check for missing required arguments
+            // We check if the index exists in args. explicitly passing undefined is allowed if the type allows it,
+            // but not passing it at all is a missing argument error for required params.
+            if (!isRest && !isOptional && i >= args.length) {
+              throw new Error(
+                `[ReliantType] Missing required argument at index ${i} ('${namePart}'). Expected ${typePart}.`
+              );
+            }
 
             if (isRest) {
               const restType = typePart.endsWith("[]")
@@ -757,21 +775,23 @@ export class FieldPrecompilers {
               for (const restArg of restArgs) {
                 const res = restValidator(restArg);
                 if (!res.success) {
-                  console.warn(
-                    `[ReliantType] Argument validation failed for rest parameter at index ${i}:`,
-                    res.errors[0].message
+                  throw new Error(
+                    `[ReliantType] Argument validation failed for rest parameter at index ${i}: ${res.errors[0].message}`
                   );
                 }
               }
               break; // Rest is always last
             } else {
-              const argValidator = FieldPrecompilers.parseAndCompile(typePart);
-              const res = argValidator(args[i]);
-              if (!res.success) {
-                console.warn(
-                  `[ReliantType] Argument validation failed for argument at index ${i}:`,
-                  res.errors[0].message
-                );
+              // If argument is provided (or undefined but present), validate it
+              if (i < args.length) {
+                const argValidator =
+                  FieldPrecompilers.parseAndCompile(typePart);
+                const res = argValidator(args[i]);
+                if (!res.success) {
+                  throw new Error(
+                    `[ReliantType] Argument validation failed for argument at index ${i} ('${namePart}'): ${res.errors[0].message}`
+                  );
+                }
               }
             }
           }
@@ -781,27 +801,40 @@ export class FieldPrecompilers {
         const result = value(...args);
 
         // 3. Validate Return Value
-        if (returnPart && returnPart !== "void" && returnPart !== "TYPE") {
-          const returnValidator = FieldPrecompilers.parseAndCompile(returnPart);
-          const res = returnValidator(result);
-          if (!res.success) {
-            // We throw or warn depending on strictness, here we log a critical warning
-            // and we could also attach errors to the schema result if we had a way to track it.
-            console.error(
-              `[ReliantType] Return value validation failed for ${functionType}. Expected ${returnPart}, got ${typeof result}.`,
-              res.errors[0].message
-            );
+        if (returnPart && returnPart !== "void") {
+          // Handle TYPE placeholder as any
+          const returnType = returnPart === "TYPE" ? "any" : returnPart;
+
+          if (returnType !== "any") {
+            const returnValidator =
+              FieldPrecompilers.parseAndCompile(returnType);
+            const res = returnValidator(result);
+            if (!res.success) {
+              throw new Error(
+                `[ReliantType] Return value validation failed for ${functionType}. Expected ${returnType}, got ${typeof result}: ${res.errors[0].message}`
+              );
+            }
           }
         }
 
         return result;
       };
 
+      // Force function name for better debugging
+      try {
+        Object.defineProperty(ReliantFunction, "name", {
+          value: `ReliantFunction_${functionType.replace(/[^a-zA-Z0-9]/g, "_")}`,
+          configurable: true,
+        });
+      } catch (e) {
+        /* ignore */
+      }
+
       return {
         success: true,
         errors: [],
         warnings: [],
-        data: wrappedFunction,
+        data: ReliantFunction,
       };
     };
 
