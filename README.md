@@ -277,6 +277,15 @@ When a function defined in a schema is accessed, it is wrapped in a validation p
 
 This ensures strict contract adherence during execution.
 
+### Technical Limitations
+
+Due to JavaScript's dynamic nature, some validation aspects are deferred:
+
+- **Deferred Execution Validation**: `safeParse` verifies that the field is a function and checks its declared argument count (arity). However, it **cannot** validate the function's internal logic or return value without executing it.
+  - _Implication_: A function that returns an invalid type will pass `safeParse`, but will throw an error **when called**.
+- **Side Effects**: To prevent unintended side effects (e.g., database writes), ReliantType never speculatively executes functions during validation.
+- **Spread Operator Arity**: Functions using spread operators (`...args`) have a declared length of 0 in JavaScript. Therefore, ReliantType cannot enforce a minimum argument count at `safeParse` time for these functions; validation occurs strictly at runtime.
+
 ## Utility Functions
 
 Reliant Type provides powerful utility functions for advanced schema definition:
