@@ -70,7 +70,7 @@ export const Docs = {
      * //   name: string;
      * //   age?: number;
      * //   role: "user" | "admin" | "moderator";
-     * // }
+     * // } 
      * ```
      */
     typescript(schema: SchemaInterface, options: TSOptions = {}): string {

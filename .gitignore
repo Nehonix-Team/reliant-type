@@ -79,7 +79,8 @@ pids
 .dynamodb/
 
 
-private
+private/
+*private/
 
 *.private.*
 fsc-compiler/fsc/target

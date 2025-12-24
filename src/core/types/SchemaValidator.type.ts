@@ -189,6 +189,10 @@ export interface SchemaOptions {
   enableOptimizations?: boolean;
   cacheValidation?: boolean;
   skipOptimization?: boolean; // Skip optimization to prevent circular dependency
+
+  // Metadata options
+  name?: string;
+  description?: string;
 }
 
 // Helper type for schemas that allow unknown properties

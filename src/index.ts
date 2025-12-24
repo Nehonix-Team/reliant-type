@@ -122,3 +122,12 @@ export type {
   SchemaType,
   SchemaConfig,
 } from "./core/types/types";
+import { InterfaceSchema } from "./core/schema/mode/interfaces/InterfaceSchema";
+import { TSGenerator } from "./core/schema/extensions/mods/typescript-generator";
+
+// Register the TypeScript generator for InterfaceSchema to enable .types property
+InterfaceSchema.tsGenerator = (definition, options) => {
+  return TSGenerator.generateInterface(definition, {
+    exportName: options?.name || "Schema"
+  });
+};

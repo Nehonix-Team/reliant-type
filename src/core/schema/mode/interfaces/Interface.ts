@@ -349,16 +349,4 @@ export { Mod } from "../../../utils/Mod";
  */
 export { Make } from "../../../utils/Make";
 
-/**
- * Custom error class for schema validation
- */
-export class SchemaValidationError extends Error {
-  constructor(
-    message: string,
-    public errors: string[],
-    public warnings: string[]
-  ) {
-    super(message);
-    this.name = "SchemaValidationError";
-  }
-}
+export { SchemaValidationError } from "./errors/SchemaValidationError";

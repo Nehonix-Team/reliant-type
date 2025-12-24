@@ -35,7 +35,7 @@ import {
   OptimizationLevel,
 } from "./precompilation/SchemaPrecompiler";
 import { MAX_OBJECT_DEPTH } from "../../../../constants/VALIDATION_CONSTANTS";
-import { SchemaValidationError } from "./Interface";
+import { SchemaValidationError } from "./errors/SchemaValidationError";
 import { ErrorCode } from "./errors/types/errors.type";
 
 /**
@@ -53,6 +53,46 @@ export class InterfaceSchema<T = any> {
   // ULTRA-OPTIMIZED: Precompiled validator for maximum performance
   private precompiledValidator?: PrecompiledValidator;
   private optimizationLevel: OptimizationLevel = OptimizationLevel.NONE;
+
+  /**
+   * Static generator for TypeScript types
+   * This is set by the extension system to avoid circular dependencies
+   */
+  public static tsGenerator?: (definition: SchemaInterface, options?: SchemaOptions) => string;
+
+  /**
+   * Get the TypeScript type definition for this schema.
+   * At runtime, this returns the TypeScript interface/type as a string.
+   * For TypeScript, this property has the inferred type T.
+   * 
+   * @example
+   * ```typescript
+   * const UserSchema = Interface({ name: "string" });
+   * type User = typeof UserSchema.types;
+   * console.log(UserSchema.types); // Outputs the TS interface string
+   * ```
+   */
+  get types(): T {
+    if (InterfaceSchema.tsGenerator) {
+      return InterfaceSchema.tsGenerator(this.definition, this.options) as any;
+    }
+    
+    // Fallback: Generate a simple representation if generator not registered
+    let output = `export interface ${this.options.name || 'Schema'} {\n`;
+    for (const [key, value] of Object.entries(this.definition)) {
+      const isOptional = typeof value === 'string' && value.endsWith('?');
+      output += `  ${key}${isOptional ? '?' : ''}: any;\n`;
+    }
+    output += "}\n";
+    return output as any;
+  }
+
+  /**
+   * Alias for types property to support different coding styles
+   */
+  public getTypes(): T {
+    return this.types;
+  }
 
   constructor(
     private definition: SchemaInterface,

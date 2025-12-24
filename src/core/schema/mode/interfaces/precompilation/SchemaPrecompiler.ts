@@ -16,6 +16,7 @@ import { MAX_COMPILATION_DEPTH as IMPORTED_MAX_COMPILATION_DEPTH } from "../../.
 import { ErrorHandler } from "../errors/ErrorHandler";
 import { ErrorCode } from "../errors/types/errors.type";
 import { SUPPORTED_VALIDATOR_TYPES } from "../../../../types/ValidatorTypes";
+import { TypeGuards } from "../validators/TypeGuards";
 
 // Precompiled validator function signature
 export interface PrecompiledValidator {
@@ -391,6 +392,20 @@ export class SchemaPrecompiler {
     options: SchemaOptions,
     depth: number = 0
   ): FieldCompilation {
+    // Handle OptionalSchemaInterface wrapper (used by Mod.deepPartial and Mod.makeOptional)
+    if (TypeGuards.isOptionalSchemaInterface(fieldType)) {
+      const compilation = this.compileField(
+        fieldName,
+        fieldType.schema,
+        options,
+        depth
+      );
+      return {
+        ...compilation,
+        isOptional: true,
+      };
+    }
+
     // Handle nested objects properly
     if (
       typeof fieldType === "object" &&
