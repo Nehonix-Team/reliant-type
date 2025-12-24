@@ -6,22 +6,22 @@ exports.SOLAR_FLARE_COLOR_SCHEME = {
     name: "solar-flare",
     description: "Intense solar theme with plasma colors and stellar energy",
     colors: {
-        basicType: "#FF4500",
-        formatType: "#FF6347",
-        numericType: "#FF7F50",
-        conditionalKeyword: "#DC143C",
-        conditionalOperator: "#FF0000",
-        logicalOperator: "#B22222",
-        comparisonOperator: "#FF8C00",
-        method: "#FFD700",
-        methodCall: "#FFA500",
-        constant: "#00BFFF",
-        unionSeparator: "#CD853F",
-        constraint: "#9932CC",
-        array: "#8B0000",
-        optional: "#FF69B4",
-        numericLiteral: "#00FFFF",
-        stringLiteral: "#FFFF00",
+        basicType: "#FF4500", // Orange red
+        formatType: "#FF6347", // Tomato
+        numericType: "#FF7F50", // Coral
+        conditionalKeyword: "#DC143C", // Crimson
+        conditionalOperator: "#FF0000", // Red
+        logicalOperator: "#B22222", // Fire brick
+        comparisonOperator: "#FF8C00", // Dark orange
+        method: "#FFD700", // Gold
+        methodCall: "#FFA500", // Orange
+        constant: "#00BFFF", // Deep sky blue
+        unionSeparator: "#CD853F", // Peru
+        constraint: "#9932CC", // Dark orchid
+        array: "#8B0000", // Dark red
+        optional: "#FF69B4", // Hot pink
+        numericLiteral: "#00FFFF", // Cyan
+        stringLiteral: "#FFFF00", // Yellow
         variable: "#E57373", // Soft red for variables in conditionals - distinctive and readable
     },
 };

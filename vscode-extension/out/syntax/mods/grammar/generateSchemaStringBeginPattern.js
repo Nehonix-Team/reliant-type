@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateSchemaTemplateBeginPattern = exports.generateSchemaSingleQuoteBeginPattern = exports.generateSchemaStringBeginPattern = void 0;
+exports.generateSchemaStringBeginPattern = generateSchemaStringBeginPattern;
+exports.generateSchemaSingleQuoteBeginPattern = generateSchemaSingleQuoteBeginPattern;
+exports.generateSchemaTemplateBeginPattern = generateSchemaTemplateBeginPattern;
 const FortifySyntaxDefinitions_1 = require("../../FortifySyntaxDefinitions");
 /**
  * Generate the begin pattern for schema strings
@@ -16,14 +18,13 @@ function generateSchemaStringBeginPattern() {
         typeNames,
         ...operators,
         methods,
-        "\\[\\]",
-        "\\!",
-        "\\(\\d+,?\\d*\\)",
+        "\\[\\]", // Arrays
+        "\\!", // Required markers
+        "\\(\\d+,?\\d*\\)", // Numeric constraints like (1,10)
         "\\(\\/.*?\\/[gimsuy]*\\)", // Regex patterns like (/^v\\d+\\.\\d+$/)
     ];
     return `"(?=.*(?:${patterns.join("|")}).*")`;
 }
-exports.generateSchemaStringBeginPattern = generateSchemaStringBeginPattern;
 /**
  * Generate the begin pattern for single quote schema strings
  * ENHANCED: Support single quotes for ReliantType strings
@@ -39,13 +40,12 @@ function generateSchemaSingleQuoteBeginPattern() {
         typeNames,
         ...operators,
         methods,
-        "\\[\\]",
-        "\\(\\d+,?\\d*\\)",
+        "\\[\\]", // Arrays
+        "\\(\\d+,?\\d*\\)", // Numeric constraints like (1,10)
         "\\(\\/.*?\\/[gimsuy]*\\)", // Regex patterns like (/^v\\d+\\.\\d+$/)
     ];
     return `'(?=.*(?:${patterns.join("|")}).*')`;
 }
-exports.generateSchemaSingleQuoteBeginPattern = generateSchemaSingleQuoteBeginPattern;
 /**
  * Generate the begin pattern for template literal schema strings
  */
@@ -60,13 +60,12 @@ function generateSchemaTemplateBeginPattern() {
         typeNames,
         ...operators,
         methods,
-        "\\[\\]",
-        "\\!",
-        "\\(\\d+,?\\d*\\)",
-        "\\(\\/.*?\\/[gimsuy]*\\)",
+        "\\[\\]", // Arrays
+        "\\!", // Required markers
+        "\\(\\d+,?\\d*\\)", // Numeric constraints like (1,10)
+        "\\(\\/.*?\\/[gimsuy]*\\)", // Regex patterns like (/^v\\d+\\.\\d+$/)
         "\\$\\{[^}]*\\}", // Template literal expressions
     ];
     return "`(?=.*(?:" + patterns.join("|") + ").*`)";
 }
-exports.generateSchemaTemplateBeginPattern = generateSchemaTemplateBeginPattern;
 //# sourceMappingURL=generateSchemaStringBeginPattern.js.map

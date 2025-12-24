@@ -86,9 +86,9 @@ class FortifyPatterns {
         const methods = FortifySyntaxDefinitions_1.FortifySyntaxUtils.getAllMethodNames();
         // V2 syntax uses $method() format with enhanced property access
         const patterns = [
-            `\\.\\$(${methods.join("|")})\\b`,
-            `\\["[^"]*"\\]\\.\\$(${methods.join("|")})\\b`,
-            `\\['[^']*'\\]\\.\\$(${methods.join("|")})\\b`,
+            `\\.\\$(${methods.join("|")})\\b`, // Standard: property.$method()
+            `\\["[^"]*"\\]\\.\\$(${methods.join("|")})\\b`, // Bracket notation: ["property"].$method()
+            `\\['[^']*'\\]\\.\\$(${methods.join("|")})\\b`, // Single quotes: ['property'].$method()
             `\\[\\d+\\]\\.\\$(${methods.join("|")})\\b`, // Array indexing: [0].$method()
         ];
         return new RegExp(`(${patterns.join("|")})`);
@@ -99,8 +99,8 @@ class FortifyPatterns {
      */
     static getPropertyAccessPattern() {
         const patterns = [
-            `\\["[^"]*"\\]`,
-            `\\['[^']*'\\]`,
+            `\\["[^"]*"\\]`, // Bracket notation with double quotes: ["property-name"]
+            `\\['[^']*'\\]`, // Bracket notation with single quotes: ['property-name']
             `\\[\\d+\\]`, // Array indexing: [0], [1], etc.
         ];
         return new RegExp(`(${patterns.join("|")})`);
@@ -169,14 +169,14 @@ class FortifyPatterns {
         const patterns = [
             typePattern,
             `${typePattern}\\s*${constraintPattern}`,
-            "\\b\\w+\\s*\\|\\s*\\w+",
-            "=\\w+",
-            makeConstPattern,
+            "\\b\\w+\\s*\\|\\s*\\w+", // Union types
+            "=\\w+", // Constants
+            makeConstPattern, // Make.const() function calls
             conditionalPattern,
-            "\\*\\?",
+            "\\*\\?", // Conditional then
             methodPattern,
-            propertyAccessPattern,
-            "\\[\\]",
+            propertyAccessPattern, // ENHANCED: Bracket notation and array indexing
+            "\\[\\]", // Arrays
             "!", // Required markers
         ];
         return new RegExp(`(${patterns.join("|")})`);

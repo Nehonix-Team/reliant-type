@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.runGrammar = void 0;
+exports.runGrammar = runGrammar;
 const Grammar_1 = require("../../Grammar");
 const path = require("path");
 const fs = require("fs");
@@ -17,5 +17,4 @@ function runGrammar() {
     grammar.write(outputPath);
     console.log("✅ Generated ReliantType grammar file");
 }
-exports.runGrammar = runGrammar;
 //# sourceMappingURL=runGrammar.js.map

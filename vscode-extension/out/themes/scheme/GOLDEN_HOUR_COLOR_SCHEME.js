@@ -6,22 +6,22 @@ exports.GOLDEN_HOUR_COLOR_SCHEME = {
     name: "golden-hour",
     description: "Warm and cozy theme capturing the magic of golden hour lighting",
     colors: {
-        basicType: "#F39C12",
-        formatType: "#E67E22",
-        numericType: "#D35400",
-        conditionalKeyword: "#8E44AD",
-        conditionalOperator: "#E74C3C",
-        logicalOperator: "#9B59B6",
-        comparisonOperator: "#F39C12",
-        method: "#F1C40F",
-        methodCall: "#F39C12",
-        constant: "#2ECC71",
-        unionSeparator: "#BDC3C7",
-        constraint: "#34495E",
-        array: "#7F8C8D",
-        optional: "#E91E63",
-        numericLiteral: "#16A085",
-        stringLiteral: "#FF6B6B",
+        basicType: "#F39C12", // Golden amber
+        formatType: "#E67E22", // Burnt orange
+        numericType: "#D35400", // Deep orange
+        conditionalKeyword: "#8E44AD", // Royal purple
+        conditionalOperator: "#E74C3C", // Sunset red
+        logicalOperator: "#9B59B6", // Amethyst
+        comparisonOperator: "#F39C12", // Gold
+        method: "#F1C40F", // Sunflower yellow
+        methodCall: "#F39C12", // Golden rod
+        constant: "#2ECC71", // Emerald green
+        unionSeparator: "#BDC3C7", // Silver
+        constraint: "#34495E", // Dark slate
+        array: "#7F8C8D", // Gray
+        optional: "#E91E63", // Pink accent
+        numericLiteral: "#16A085", // Teal
+        stringLiteral: "#FF6B6B", // Coral pink
         variable: "#E57373", // Soft red for variables in conditionals - distinctive and readable
     },
 };

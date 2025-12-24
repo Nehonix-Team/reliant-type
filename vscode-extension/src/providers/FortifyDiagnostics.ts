@@ -54,9 +54,7 @@ export class FortifyDiagnosticsProvider {
     ).length;
 
     if (errorCount === 0 && warningCount === 0) {
-      vscode.window.showInformationMessage(
-        "✅ No ReliantType issues found!"
-      );
+      vscode.window.showInformationMessage("✅ No ReliantType issues found!");
     } else {
       vscode.window.showWarningMessage(
         `Found ${errorCount} error(s) and ${warningCount} warning(s) in ReliantType`
@@ -479,6 +477,8 @@ export class FortifyDiagnosticsProvider {
       return this.validateUnionSchema(trimmedSchema, range);
     } else if (trimmedSchema.startsWith("=")) {
       return this.validateConstantSchema(trimmedSchema, range);
+    } else if (trimmedSchema.startsWith("fn(")) {
+      return this.validateFunctionSchema(trimmedSchema, range);
     } else {
       return this.validateRegularSchema(trimmedSchema, range);
     }
@@ -790,6 +790,45 @@ export class FortifyDiagnosticsProvider {
     // Simple rule: admin, user, guest, dark, us, etc. are all valid literals
     // Only validate basic pattern for safety
     return /^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value);
+  }
+
+  /**
+   * Validates function schemas (e.g., "fn((a: string) => void)").
+   * @param schema The schema string
+   * @param range The range of the schema string
+   * @returns Array of diagnostics
+   */
+  private validateFunctionSchema(
+    schema: string,
+    range: vscode.Range
+  ): vscode.Diagnostic[] {
+    const diagnostics: vscode.Diagnostic[] = [];
+
+    // Basic validation: must match fn(...) pattern
+    if (!schema.startsWith("fn(") || !schema.endsWith(")")) {
+      diagnostics.push(
+        new vscode.Diagnostic(
+          range,
+          `Invalid function schema: "${schema}". Expected fn((args) => returnType)`,
+          vscode.DiagnosticSeverity.Error
+        )
+      );
+      return diagnostics;
+    }
+
+    // Extract signature
+    const signature = schema.slice(3, -1);
+    if (!signature.includes("=>")) {
+      diagnostics.push(
+        new vscode.Diagnostic(
+          range,
+          `Invalid function signature: "${signature}". Missing "=>" operator.`,
+          vscode.DiagnosticSeverity.Error
+        )
+      );
+    }
+
+    return diagnostics;
   }
 
   /**

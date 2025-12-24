@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateFortifyGrammar = void 0;
+exports.generateFortifyGrammar = generateFortifyGrammar;
 /**
  * Generate complete TextMate grammar for ReliantType with improved conditional parsing
  */
@@ -823,5 +823,4 @@ function generateFortifyGrammar() {
         },
     };
 }
-exports.generateFortifyGrammar = generateFortifyGrammar;
 //# sourceMappingURL=generateGrammar.js.map

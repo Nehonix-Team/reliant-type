@@ -705,22 +705,103 @@ export class FieldPrecompilers {
 
   /**
    * Precompile function field types (fn(() => void), etc.)
+   * ENHANCED: Implements function wrapping to validate arguments and return values at runtime.
    */
   static precompileFunction(functionType: string): CompiledFieldValidator {
     const validator = (value: any): SchemaValidationResult => {
-      if (typeof value === "function") {
+      if (typeof value !== "function") {
         return {
-          success: true,
-          errors: [],
+          success: false,
+          errors: [ErrorHandler.createTypeError([], "function", value)],
           warnings: [],
-          data: value,
+          data: undefined,
         };
       }
+
+      // Extract signature: fn((args) => returnType)
+      const type = functionType.endsWith("?")
+        ? functionType.slice(0, -1)
+        : functionType;
+      const signature = type.slice(3, -1); // remove fn( and )
+
+      const arrowIndex = signature.lastIndexOf("=>");
+      if (arrowIndex === -1) {
+        return { success: true, errors: [], warnings: [], data: value };
+      }
+
+      const argsPart = signature.slice(0, arrowIndex).trim();
+      const returnPart = signature.slice(arrowIndex + 2).trim();
+
+      // Clean argsPart: remove outer parentheses if present
+      const cleanArgsPart =
+        argsPart.startsWith("(") && argsPart.endsWith(")")
+          ? argsPart.slice(1, -1)
+          : argsPart;
+
+      // Create a wrapped function that validates on call
+      const wrappedFunction = (...args: any[]) => {
+        // 1. Validate Arguments (Simple positional validation for now)
+        if (cleanArgsPart && cleanArgsPart !== "()") {
+          const argDefs = cleanArgsPart.split(",").map((s) => s.trim());
+          for (let i = 0; i < argDefs.length; i++) {
+            const def = argDefs[i];
+            const isRest = def.startsWith("...");
+            const typePart = def.split(":")[1]?.trim() || "any";
+
+            if (isRest) {
+              const restType = typePart.endsWith("[]")
+                ? typePart.slice(0, -2)
+                : typePart;
+              const restArgs = args.slice(i);
+              const restValidator = FieldPrecompilers.parseAndCompile(restType);
+              for (const restArg of restArgs) {
+                const res = restValidator(restArg);
+                if (!res.success) {
+                  console.warn(
+                    `[ReliantType] Argument validation failed for rest parameter at index ${i}:`,
+                    res.errors[0].message
+                  );
+                }
+              }
+              break; // Rest is always last
+            } else {
+              const argValidator = FieldPrecompilers.parseAndCompile(typePart);
+              const res = argValidator(args[i]);
+              if (!res.success) {
+                console.warn(
+                  `[ReliantType] Argument validation failed for argument at index ${i}:`,
+                  res.errors[0].message
+                );
+              }
+            }
+          }
+        }
+
+        // 2. Execute original function
+        const result = value(...args);
+
+        // 3. Validate Return Value
+        if (returnPart && returnPart !== "void" && returnPart !== "TYPE") {
+          const returnValidator = FieldPrecompilers.parseAndCompile(returnPart);
+          const res = returnValidator(result);
+          if (!res.success) {
+            // We throw or warn depending on strictness, here we log a critical warning
+            // and we could also attach errors to the schema result if we had a way to track it.
+            console.error(
+              `[ReliantType] Return value validation failed for ${functionType}. Expected ${returnPart}, got ${typeof result}.`,
+              res.errors[0].message
+            );
+          }
+        }
+
+        return result;
+      };
+
       return {
-        success: false,
-        errors: [ErrorHandler.createTypeError([], "function", value)],
+        success: true,
+        errors: [],
         warnings: [],
-        data: undefined,
+        data: wrappedFunction,
       };
     };
 

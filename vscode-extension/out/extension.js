@@ -6,7 +6,10 @@
  * - The revolutionary TypeScript validation library with interface-like syntax
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.extractSchemaStrings = exports.isFortifySchema = exports.deactivate = exports.activate = void 0;
+exports.activate = activate;
+exports.deactivate = deactivate;
+exports.isFortifySchema = isFortifySchema;
+exports.extractSchemaStrings = extractSchemaStrings;
 const vscode = require("vscode");
 const CompletionProvider_1 = require("./providers/CompletionProvider");
 const FortifyDiagnostics_1 = require("./providers/FortifyDiagnostics");
@@ -150,7 +153,6 @@ function activate(context) {
     // Show welcome message
     vscode.window.showInformationMessage("✨ ReliantType extension loaded! Enhanced syntax highlighting and IntelliSense are now active.");
 }
-exports.activate = activate;
 /**
  * Cleanup all ReliantType settings and themes
  */
@@ -223,7 +225,6 @@ async function deactivate() {
     }
     console.log("👋 ReliantType extension deactivated");
 }
-exports.deactivate = deactivate;
 /**
  * Utility function to check if a string contains ReliantType syntax
  */
@@ -232,16 +233,15 @@ function isFortifySchema(text) {
     const patterns = [
         /\b(string|number|boolean|date|email|url|uuid|phone|slug|username|ip|json|hexcolor|base64|jwt|semver|int|positive|negative|float|any)\b/,
         /\b(string|number|int|float)\s*\(\s*\d*\s*,?\s*\d*\s*\)/,
-        /\b\w+\s*\|\s*\w+/,
-        /=\w+/,
-        /when\s+\w+/,
-        /\*\?/,
-        /\.(in|contains|startsWith|endsWith|exists|empty|null)\b/,
+        /\b\w+\s*\|\s*\w+/, // Union types
+        /=\w+/, // Constants
+        /when\s+\w+/, // Conditional syntax
+        /\*\?/, // Conditional then operator
+        /\.(in|contains|startsWith|endsWith|exists|empty|null)\b/, // Method calls
         /\[\](\?|\(\d*,?\d*\))?/, // Array notation
     ];
     return patterns.some((pattern) => pattern.test(text));
 }
-exports.isFortifySchema = isFortifySchema;
 /**
  * Extract ReliantType strings from TypeScript code
  */
@@ -275,5 +275,4 @@ function extractSchemaStrings(text) {
     }
     return results;
 }
-exports.extractSchemaStrings = extractSchemaStrings;
 //# sourceMappingURL=extension.js.map

@@ -22,7 +22,7 @@ var FortifyTokenModifier;
     FortifyTokenModifier["Declaration"] = "declaration";
     FortifyTokenModifier["Definition"] = "definition";
     FortifyTokenModifier["Async"] = "async";
-})(FortifyTokenModifier = exports.FortifyTokenModifier || (exports.FortifyTokenModifier = {}));
+})(FortifyTokenModifier || (exports.FortifyTokenModifier = FortifyTokenModifier = {}));
 /**
  * Semantic tokens provider for ReliantType syntax
  */
@@ -226,7 +226,7 @@ class FortifySemanticTokensProvider {
             // Constants - use centralized pattern with better token type
             {
                 regex: new RegExp(FortifyPatterns_1.FortifyPatterns.getConstantPattern().source, "g"),
-                tokenType: "enumMember",
+                tokenType: "enumMember", // Better color for constants
                 tokenModifiers: [FortifyTokenModifier.Readonly],
             },
             // Variables in conditional expressions (e.g., "accountType" in "when accountType=premium")
@@ -383,15 +383,15 @@ exports.FortifySemanticTokensProvider = FortifySemanticTokensProvider;
  */
 FortifySemanticTokensProvider.legend = new vscode.SemanticTokensLegend([
     // Map our custom types to VSCode built-in types for fallback
-    "type",
-    "keyword",
-    "operator",
-    "function",
-    "variable",
-    "string",
-    "number",
-    "punctuation",
-    "comment",
+    "type", // BasicType, FormatType, NumericType
+    "keyword", // ConditionalKeyword
+    "operator", // All operators
+    "function", // Method, MethodCall
+    "variable", // Constant
+    "string", // StringLiteral
+    "number", // NumericLiteral
+    "punctuation", // Structural elements
+    "comment", // For debugging/info
     "enumMember", // Union literals and constants
 ], [
     FortifyTokenModifier.Deprecated,

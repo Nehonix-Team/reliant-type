@@ -53,9 +53,10 @@ export type CoreTypeMap = {
 
   // Special types
   unknown: unknown;
-  void: undefined;
+  void: void;
   null: null;
   undefined: undefined;
+  TYPE: any;
 };
 
 /**
@@ -182,22 +183,47 @@ export type ParseUnionType<T extends string> =
 
 /**
  * Parse function signature string into a real TypeScript function type
- * Replaces TYPE with any recursively
  */
 export type ParseFunctionType<S extends string> =
-  S extends `${infer Args} => ${infer Return}`
-    ? (
-        ...args: any[] // We can't easily parse args string to tuple yet, so any[] is safest
-      ) => Return extends `${infer RStart}TYPE${infer REnd}`
-        ? ParseFunctionType<`fn(() => ${RStart}any${REnd})`> extends (
-            ...args: any[]
-          ) => infer R
-          ? R
-          : any
-        : Return extends "void"
-          ? void
-          : any
-    : (...args: any[]) => any;
+  S extends `(${infer Args}) => ${infer Return}`
+    ? (...args: ParseArgs<Args>) => ParseReturnType<Return>
+    : S extends `${infer Args} => ${infer Return}`
+      ? (...args: ParseArgs<Args>) => ParseReturnType<Return>
+      : (...args: any[]) => any;
+
+/**
+ * Parse return type of a function
+ */
+export type ParseReturnType<T extends string> =
+  Trim<T> extends "void"
+    ? void
+    : Trim<T> extends "TYPE"
+      ? any
+      : MapFieldType<Trim<T>>;
+
+/**
+ * Parse arguments of a function into a tuple
+ */
+export type ParseArgs<T extends string> =
+  Trim<T> extends ""
+    ? []
+    : Trim<T> extends `${infer First},${infer Rest}`
+      ? [...ParseArgAsTuple<First>, ...ParseArgs<Rest>]
+      : ParseArgAsTuple<T>;
+
+/**
+ * Parse a single argument into a tuple element (handles rest parameters)
+ */
+export type ParseArgAsTuple<T extends string> =
+  Trim<T> extends `${infer Name}:${infer Type}`
+    ? Name extends `...${infer RestName}`
+      ? MapFieldType<Trim<Type>> extends (infer U)[]
+        ? [...args: U[]]
+        : [...args: any[]]
+      : Name extends `${infer ArgName}?`
+        ? [arg?: MapFieldType<Trim<Type>> | undefined]
+        : [arg: MapFieldType<Trim<Type>>]
+    : [any];
 
 /**
  * Handle optional fields

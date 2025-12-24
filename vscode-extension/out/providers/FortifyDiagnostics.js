@@ -181,8 +181,8 @@ class FortifyDiagnosticsProvider {
             }
             // ENHANCED: Support all quote types - double quotes, single quotes, and backticks
             const stringMatches = [
-                ...line.matchAll(/"([^"\\]|\\.)*"/g),
-                ...line.matchAll(/'([^'\\]|\\.)*'/g),
+                ...line.matchAll(/"([^"\\]|\\.)*"/g), // Double quotes
+                ...line.matchAll(/'([^'\\]|\\.)*'/g), // Single quotes
                 ...line.matchAll(/`([^`\\]|\\.)*`/g), // Backticks
             ];
             for (const match of stringMatches) {
@@ -373,6 +373,9 @@ class FortifyDiagnosticsProvider {
         else if (trimmedSchema.startsWith("=")) {
             return this.validateConstantSchema(trimmedSchema, range);
         }
+        else if (trimmedSchema.startsWith("fn(")) {
+            return this.validateFunctionSchema(trimmedSchema, range);
+        }
         else {
             return this.validateRegularSchema(trimmedSchema, range);
         }
@@ -557,6 +560,26 @@ class FortifyDiagnosticsProvider {
         // Simple rule: admin, user, guest, dark, us, etc. are all valid literals
         // Only validate basic pattern for safety
         return /^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value);
+    }
+    /**
+     * Validates function schemas (e.g., "fn((a: string) => void)").
+     * @param schema The schema string
+     * @param range The range of the schema string
+     * @returns Array of diagnostics
+     */
+    validateFunctionSchema(schema, range) {
+        const diagnostics = [];
+        // Basic validation: must match fn(...) pattern
+        if (!schema.startsWith("fn(") || !schema.endsWith(")")) {
+            diagnostics.push(new vscode.Diagnostic(range, `Invalid function schema: "${schema}". Expected fn((args) => returnType)`, vscode.DiagnosticSeverity.Error));
+            return diagnostics;
+        }
+        // Extract signature
+        const signature = schema.slice(3, -1);
+        if (!signature.includes("=>")) {
+            diagnostics.push(new vscode.Diagnostic(range, `Invalid function signature: "${signature}". Missing "=>" operator.`, vscode.DiagnosticSeverity.Error));
+        }
+        return diagnostics;
     }
     /**
      * Validates constant schemas (e.g., "=active", "=1.0", "=default?").

@@ -80,6 +80,9 @@ export class ConstraintParser {
 
     // Colon split for key-value pairs
     colonSplit: /\s*:\s*/,
+
+    // Function type detection
+    functionType: /^fn\(.*\)$/,
   } as const;
 
   // Character codes for optimized checks
@@ -202,7 +205,7 @@ export class ConstraintParser {
     }
 
     // Handle function types (fn(() => void), etc.)
-    if (type.startsWith("fn(") && type.endsWith(")")) {
+    if (this._patterns.functionType.test(type)) {
       return { type, constraints: {}, optional, required };
     }
 

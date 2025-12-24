@@ -7,27 +7,27 @@ exports.AUTUMN_LEAVES_COLOR_SCHEME = {
     description: "Warm autumn colors with browns, oranges, and golds",
     colors: {
         // Core types - brown family
-        basicType: "#D2691E",
-        formatType: "#CD853F",
-        numericType: "#A0522D",
+        basicType: "#D2691E", // Chocolate
+        formatType: "#CD853F", // Peru
+        numericType: "#A0522D", // Sienna
         // Conditional syntax - red-brown family
-        conditionalKeyword: "#B22222",
-        conditionalOperator: "#F4A460",
-        logicalOperator: "#DC143C",
-        comparisonOperator: "#FFE4E1",
+        conditionalKeyword: "#B22222", // Fire brick
+        conditionalOperator: "#F4A460", // Sandy brown
+        logicalOperator: "#DC143C", // Crimson
+        comparisonOperator: "#FFE4E1", // Misty rose
         // Methods - orange family
-        method: "#FF8C00",
-        methodCall: "#FF7F50",
+        method: "#FF8C00", // Dark orange
+        methodCall: "#FF7F50", // Coral
         // Values - gold family
-        constant: "#DAA520",
-        unionSeparator: "#F0E68C",
+        constant: "#DAA520", // Goldenrod
+        unionSeparator: "#F0E68C", // Khaki
         // Structural - tan family
-        constraint: "#BC8F8F",
-        array: "#D2B48C",
-        optional: "#8B4513",
+        constraint: "#BC8F8F", // Rosy brown
+        array: "#D2B48C", // Tan
+        optional: "#8B4513", // Saddle brown
         // Literals
-        numericLiteral: "#DEB887",
-        stringLiteral: "#F4A460",
+        numericLiteral: "#DEB887", // Burlywood
+        stringLiteral: "#F4A460", // Sandy brown
         variable: "#E57373", // Soft red for variables in conditionals - distinctive and readable
     },
 };

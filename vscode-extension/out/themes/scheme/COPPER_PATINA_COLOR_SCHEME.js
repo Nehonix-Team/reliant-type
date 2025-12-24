@@ -6,22 +6,22 @@ exports.COPPER_PATINA_COLOR_SCHEME = {
     name: "copper-patina",
     description: "Vintage industrial theme with aged copper, brass, and verdigris patina",
     colors: {
-        basicType: "#B87333",
-        formatType: "#CD7F32",
-        numericType: "#DAA520",
-        conditionalKeyword: "#2F4F4F",
-        conditionalOperator: "#B22222",
-        logicalOperator: "#708090",
-        comparisonOperator: "#D2691E",
-        method: "#FFD700",
-        methodCall: "#FFA500",
-        constant: "#40E0D0",
-        unionSeparator: "#696969",
-        constraint: "#2E8B57",
-        array: "#A0522D",
-        optional: "#9370DB",
-        numericLiteral: "#20B2AA",
-        stringLiteral: "#DC143C",
+        basicType: "#B87333", // Copper
+        formatType: "#CD7F32", // Bronze
+        numericType: "#DAA520", // Goldenrod
+        conditionalKeyword: "#2F4F4F", // Dark slate gray
+        conditionalOperator: "#B22222", // Fire brick
+        logicalOperator: "#708090", // Slate gray
+        comparisonOperator: "#D2691E", // Chocolate
+        method: "#FFD700", // Gold
+        methodCall: "#FFA500", // Orange
+        constant: "#40E0D0", // Turquoise (patina)
+        unionSeparator: "#696969", // Dim gray
+        constraint: "#2E8B57", // Sea green
+        array: "#A0522D", // Sienna
+        optional: "#9370DB", // Medium purple
+        numericLiteral: "#20B2AA", // Light sea green
+        stringLiteral: "#DC143C", // Crimson
         variable: "#E57373", // Soft red for variables in conditionals - distinctive and readable
     },
 };
