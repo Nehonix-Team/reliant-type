@@ -176,8 +176,22 @@ export class Mod {
 
     const partialDefinition: SchemaInterface = {};
     for (const [key, value] of Object.entries(definition)) {
-      if (typeof value === "string" && !value.endsWith("?")) {
-        partialDefinition[key] = value + "?";
+      if (typeof value === "string") {
+        partialDefinition[key] = value.endsWith("?") ? value : value + "?";
+      } else if (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
+        // For objects, wrap in optional schema interface if not already optional
+        if ("optional" in value && (value as any).optional === true) {
+          partialDefinition[key] = value;
+        } else {
+          partialDefinition[key] = {
+            schema: value,
+            optional: true,
+          };
+        }
       } else {
         partialDefinition[key] = value;
       }
@@ -195,8 +209,25 @@ export class Mod {
 
     const requiredDefinition: SchemaInterface = {};
     for (const [key, value] of Object.entries(definition)) {
-      if (typeof value === "string" && value.endsWith("?")) {
-        requiredDefinition[key] = value.slice(0, -1);
+      if (typeof value === "string") {
+        requiredDefinition[key] = value.endsWith("?")
+          ? value.slice(0, -1)
+          : value;
+      } else if (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
+        // Unwrap optional schema interface if present
+        if (
+          "optional" in value &&
+          (value as any).optional === true &&
+          "schema" in value
+        ) {
+          requiredDefinition[key] = (value as any).schema;
+        } else {
+          requiredDefinition[key] = value;
+        }
       } else {
         requiredDefinition[key] = value;
       }

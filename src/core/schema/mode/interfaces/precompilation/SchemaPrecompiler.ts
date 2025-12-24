@@ -209,6 +209,22 @@ export class SchemaPrecompiler {
       // OPTIMIZED: Process simple fields first (fastest path)
       for (const field of simpleFields) {
         const value = data[field.fieldName];
+
+        // Handle optional fields
+        if (value === undefined) {
+          if (!field.isOptional) {
+            errors.push(
+              ErrorHandler.createMissingFieldError(
+                [field.fieldName],
+                field.fieldName
+              )
+            );
+          } else if (field.hasDefault) {
+            validatedData[field.fieldName] = field.defaultValue;
+          }
+          continue;
+        }
+
         const result = field.validator(value);
 
         if (!result.success) {
@@ -229,6 +245,22 @@ export class SchemaPrecompiler {
       // OPTIMIZED: Process union fields with precompiled validators
       for (const field of unionFields) {
         const value = data[field.fieldName];
+
+        // Handle optional fields
+        if (value === undefined) {
+          if (!field.isOptional) {
+            errors.push(
+              ErrorHandler.createMissingFieldError(
+                [field.fieldName],
+                field.fieldName
+              )
+            );
+          } else if (field.hasDefault) {
+            validatedData[field.fieldName] = field.defaultValue;
+          }
+          continue;
+        }
+
         const result = field.validator(value);
 
         if (!result.success) {
@@ -249,6 +281,22 @@ export class SchemaPrecompiler {
       // OPTIMIZED: Process array fields
       for (const field of arrayFields) {
         const value = data[field.fieldName];
+
+        // Handle optional fields
+        if (value === undefined) {
+          if (!field.isOptional) {
+            errors.push(
+              ErrorHandler.createMissingFieldError(
+                [field.fieldName],
+                field.fieldName
+              )
+            );
+          } else if (field.hasDefault) {
+            validatedData[field.fieldName] = field.defaultValue;
+          }
+          continue;
+        }
+
         const result = field.validator(value);
 
         if (!result.success) {
@@ -269,6 +317,22 @@ export class SchemaPrecompiler {
       // OPTIMIZED: Process nested fields last
       for (const field of nestedFields) {
         const value = data[field.fieldName];
+
+        // Handle optional fields
+        if (value === undefined) {
+          if (!field.isOptional) {
+            errors.push(
+              ErrorHandler.createMissingFieldError(
+                [field.fieldName],
+                field.fieldName
+              )
+            );
+          } else if (field.hasDefault) {
+            validatedData[field.fieldName] = field.defaultValue;
+          }
+          continue;
+        }
+
         const result = field.validator(value);
 
         if (!result.success) {
