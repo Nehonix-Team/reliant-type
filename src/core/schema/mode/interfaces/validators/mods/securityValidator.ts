@@ -44,7 +44,7 @@ export class SecurityValidators {
       // security schema with more comprehensive protections
       this.ajv.addSchema(
         {
-          $id: "https://nehonix.space/lib/v/reliant-type",
+          $id: "https://nehonix.com/lib/v/reliant-type",
           type: ["object", "array", "string", "number", "boolean", "null"],
           definitions: {
             secureObject: {
