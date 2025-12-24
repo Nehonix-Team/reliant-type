@@ -704,6 +704,32 @@ export class FieldPrecompilers {
   }
 
   /**
+   * Precompile function field types (fn(() => void), etc.)
+   */
+  static precompileFunction(functionType: string): CompiledFieldValidator {
+    const validator = (value: any): SchemaValidationResult => {
+      if (typeof value === "function") {
+        return {
+          success: true,
+          errors: [],
+          warnings: [],
+          data: value,
+        };
+      }
+      return {
+        success: false,
+        errors: [ErrorHandler.createTypeError([], "function", value)],
+        warnings: [],
+        data: undefined,
+      };
+    };
+
+    (validator as any)._fieldType = functionType;
+    (validator as any)._isCompiled = true;
+    return validator as CompiledFieldValidator;
+  }
+
+  /**
    *  Precompile special field types (email, url, json, etc.)
    */
   static precompileSpecialType(type: string): CompiledFieldValidator {
@@ -761,6 +787,12 @@ export class FieldPrecompilers {
       (baseType.startsWith("Record<") && baseType.endsWith(">"))
     ) {
       const validator = this.precompileRecord(baseType);
+      return isOptional ? this.precompileOptional(validator) : validator;
+    }
+
+    // Handle function types (fn(() => void), etc.)
+    if (baseType.startsWith("fn(") && baseType.endsWith(")")) {
+      const validator = this.precompileFunction(baseType);
       return isOptional ? this.precompileOptional(validator) : validator;
     }
 

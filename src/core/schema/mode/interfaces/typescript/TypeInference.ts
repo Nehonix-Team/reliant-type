@@ -61,8 +61,11 @@ export type CoreTypeMap = {
 /**
  * Extract base type from field type string (removes constraints and modifiers)
  */
-export type ExtractBaseType<T extends string> =
-  T extends `${infer Base}(${string})`
+export type ExtractBaseType<T extends string> = T extends
+  | `fn(${infer Sig})`
+  | `fn(${infer Sig})?`
+  ? `fn(${Sig})`
+  : T extends `${infer Base}(${string})`
     ? Base
     : T extends `${infer Base}?`
       ? Base
@@ -139,19 +142,22 @@ export type MapFieldType<T extends string> =
         : // Handle conditional expressions (contains "when" and "*?")
           T extends `when ${string} *? ${string}`
           ? InferConditionalType<T>
-          : // Handle union types (contains |) - check after removing optional and parentheses
-            ExtractBaseType<T> extends `${string}|${string}`
-            ? ParseUnionType<ExtractBaseType<T>>
-            : // Handle constant types (starts with =)
-              T extends `=${infer Value}?`
-              ? Value | undefined
-              : T extends `=${infer Value}`
-                ? Value
-                : // Handle core types
-                  ExtractBaseType<T> extends keyof CoreTypeMap
-                  ? CoreTypeMap[ExtractBaseType<T>]
-                  : // Fallback to any for unknown types
-                    any;
+          : // Handle function types (fn((args) => void))
+            ExtractBaseType<T> extends `fn(${infer Sig})`
+            ? ParseFunctionType<Sig>
+            : // Handle union types (contains |) - check after removing optional and parentheses
+              ExtractBaseType<T> extends `${string}|${string}`
+              ? ParseUnionType<ExtractBaseType<T>>
+              : // Handle constant types (starts with =)
+                T extends `=${infer Value}?`
+                ? Value | undefined
+                : T extends `=${infer Value}`
+                  ? Value
+                  : // Handle core types
+                    ExtractBaseType<T> extends keyof CoreTypeMap
+                    ? CoreTypeMap[ExtractBaseType<T>]
+                    : // Fallback to any for unknown types
+                      any;
 
 /**
  * Utility type to trim whitespace from string literal types
@@ -173,6 +179,25 @@ export type ParseUnionType<T extends string> =
       T extends `${infer First}|${infer Rest}`
       ? Trim<First> | ParseUnionType<Rest>
       : Trim<T>;
+
+/**
+ * Parse function signature string into a real TypeScript function type
+ * Replaces TYPE with any recursively
+ */
+export type ParseFunctionType<S extends string> =
+  S extends `${infer Args} => ${infer Return}`
+    ? (
+        ...args: any[] // We can't easily parse args string to tuple yet, so any[] is safest
+      ) => Return extends `${infer RStart}TYPE${infer REnd}`
+        ? ParseFunctionType<`fn(() => ${RStart}any${REnd})`> extends (
+            ...args: any[]
+          ) => infer R
+          ? R
+          : any
+        : Return extends "void"
+          ? void
+          : any
+    : (...args: any[]) => any;
 
 /**
  * Handle optional fields

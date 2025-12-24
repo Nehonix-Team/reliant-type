@@ -1,6 +1,6 @@
 /**
  * Type Guards Module
- * 
+ *
  * Contains all type guard functions extracted from InterfaceSchema
  * to improve maintainability and reduce file size.
  */
@@ -12,7 +12,7 @@ import {
   OptionalSchemaInterface,
   UnionValue,
 } from "../../../../types/SchemaValidator.type";
- 
+
 /**
  * Type guard functions for schema validation
  */
@@ -33,7 +33,9 @@ export class TypeGuards {
   /**
    * Check if value is a constant value
    */
-  static isConstantValue(value: any): value is ConstantValue | OptionalConstantValue {
+  static isConstantValue(
+    value: any
+  ): value is ConstantValue | OptionalConstantValue {
     return (
       typeof value === "object" &&
       value !== null &&
@@ -45,7 +47,9 @@ export class TypeGuards {
   /**
    * Check if value is an optional schema interface
    */
-  static isOptionalSchemaInterface(value: any): value is OptionalSchemaInterface {
+  static isOptionalSchemaInterface(
+    value: any
+  ): value is OptionalSchemaInterface {
     return (
       typeof value === "object" &&
       value !== null &&
@@ -138,6 +142,14 @@ export class TypeGuards {
   }
 
   /**
+   * Check if string is a function type
+   */
+  static isFunctionType(fieldType: string): boolean {
+    const type = fieldType.endsWith("?") ? fieldType.slice(0, -1) : fieldType;
+    return type.startsWith("fn(") && type.endsWith(")");
+  }
+
+  /**
    * Check if string has constraints (contains parentheses)
    */
   static hasConstraints(fieldType: string): boolean {
@@ -184,7 +196,9 @@ export class TypeGuards {
    * Check if value is a valid UUID format
    */
   static isValidUuid(value: string): boolean {
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value
+    );
   }
 
   /**

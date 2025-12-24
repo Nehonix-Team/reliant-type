@@ -201,6 +201,11 @@ export class ConstraintParser {
       return { type, constraints: {}, optional, required };
     }
 
+    // Handle function types (fn(() => void), etc.)
+    if (type.startsWith("fn(") && type.endsWith(")")) {
+      return { type, constraints: {}, optional, required };
+    }
+
     // Enhanced constraint parsing with robust validation
     const constraintMatch = this._parseBalancedConstraints(type);
     if (constraintMatch) {

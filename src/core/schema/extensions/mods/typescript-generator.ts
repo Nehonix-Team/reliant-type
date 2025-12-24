@@ -148,6 +148,13 @@ export class TypeScriptGenerator {
   private static convertStringToTypeScript(fieldType: string): string {
     const cleanType = fieldType.replace("?", "");
 
+    // Handle function types
+    if (TypeGuards.isFunctionType(fieldType)) {
+      const type = fieldType.endsWith("?") ? fieldType.slice(0, -1) : fieldType;
+      const signature = type.slice(3, -1); // remove fn( and )
+      return signature.replace(/TYPE/g, "any");
+    }
+
     // Handle arrays FIRST - before other checks
     if (cleanType.includes("[]")) {
       const elementType = cleanType.replace("[]", "").replace(/\([^)]*\)/, ""); // Remove constraints
